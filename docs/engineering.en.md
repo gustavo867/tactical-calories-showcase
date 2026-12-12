@@ -44,6 +44,8 @@ Recorded consumption also retains its nutritional snapshot and, where available,
 
 **Decision.** Partition local data by account, revalidate the session before sending, and include the expected account on requests. Keep account A's pending queue for account A rather than submitting it through account B's session. A `401` requests reauthentication without deleting pending actions. Local sign-out deactivates local access without claiming to have revoked the remote session.
 
+When an active local profile already exists on the device, the diary opens immediately and verifies the session in the background (PR [#156](https://github.com/gustavo867/tactical-calories/pull/156)), avoiding blocking on an initial verification screen.
+
 **Trade-off.** Identity, local access, and network session state require separate handling. Browser storage is still subject to clearing and eviction; retaining a queue is not a permanent backup guarantee.
 
 **Existing coverage.** `frontend/e2e/offline-accounts.spec.ts` covers session expiry, account switching, and resuming work with the original account. HTTP and SQL tests cover authorization boundaries.
@@ -58,37 +60,68 @@ Editing owned private and public foods retains ID and visibility, with author au
 
 **Existing coverage.** `additional-catalog.spec.ts` and `catalog-expansion.spec.ts` verify tilapia, mustard, attribution, proportional calculations, and the updated offline catalog. HTTP and SQL integration verify authorship, IDs, and history; `public-food-management*.spec.ts` cover editing, recovery, conflict, and synchronization.
 
-## 6. Selecting CI without relying solely on the import graph
+## 6. Incremental CI selection on `staging` and `main` beyond the import graph
 
-**Problem.** Compiled schemas, dynamic imports, and migrations enumerated through the file system create dependencies that import-based selection may miss.
+**Problem.** Compiled schemas, dynamic imports, and migrations enumerated through the file system create dependencies that import-based selection may miss. At the same time, running the entire database and Playwright matrix for isolated changes to `main` slows down validation unnecessarily.
 
-**Decision.** Select whole package suites for `staging`, expanding to all unit suites for shared changes, deletions, renames, unknown paths, or comparison failures. The selection job always tests its own scripts. Documentation-only changes can skip application jobs. `main` and manual runs retain database/HTTP integration and the full Playwright matrix.
+**Decision.** For both `staging` and `main` (PRs [#151](https://github.com/gustavo867/tactical-calories/pull/151), [#152](https://github.com/gustavo867/tactical-calories/pull/152), and [#153](https://github.com/gustavo867/tactical-calories/pull/153)), `scripts/ci/select.ts` compares `merge-base..checkout`:
 
-The project also enables Bun 1.4.4’s global dependency store with `linker = "isolated"` and `globalStore = true`, sharing eligible packages across projects and worktrees. This is distinct from the download cache restored by CI. Docker retains `--linker hoisted` to copy local dependencies between stages.
+- **Unit tests (`--changed=<mergeBase>`):** isolated changes in `frontend/` or `backend/` run only affected tests in that workspace; changes in `packages/schemas/`, `supabase/`, files with dynamic `import()`, `api/`, lockfiles, deletions, or renames outside `docs/` expand to all unit suites (`full`).
+- **Decoupled database and integration checks (`db`):** on `main`, `db=true` (running `db:dataset:check`, `db:complementary:check`, `prepare-test-db`, `test:db`, and `test:backend`) activates only when changes affect `backend/`, `api/`, `packages/schemas/`, `supabase/`, configs, or conservative fallback paths.
+- **Focused Playwright groups and intersection:** changes in UI primitives/styles, CI scripts, or isolated product areas select focused groups in `scripts/ci/e2e-groups.ts` and `scripts/ci/e2e-map.ts`, scheduling `mobile-safari` only when intersecting its `testMatch` list and falling back conservatively to `e2e.mode="full"` for cross-cutting changes. Pure documentation edits can skip application jobs, and manual runs (`workflow_dispatch`) keep the full suite as an escape hatch.
 
-The global Bun download cache (`~/.bun/install/cache`) does not replace `bun install --frozen-lockfile`. The intermediate Next.js cache is separate from the static artifact produced in the current run. The gate accepts skipped jobs only when the plan permits them and rejects failures, cancellations, or missing jobs. No measured time or cost savings are published here.
+The project also enables Bun 1.4.4’s global dependency store with `linker = "isolated"` and `globalStore = true`, sharing eligible packages across projects and worktrees. The global download cache (`~/.bun/install/cache`) does not replace `bun install --frozen-lockfile`, and the intermediate Next.js cache is separate from the static artifact (`frontend/out/`) built in the current run. The `Validar aplicação` gate (`scripts/ci/gate.ts`) accepts skipped jobs only when planned and rejects failures, cancellations, or missing jobs. No measured time or cost savings are published here.
 
-**Promotion quality.** Refresh and catalog-restoration fixtures were corrected, along with waiting for an aborted request in the batch test. The E2E limit increased to 45 minutes without reducing coverage. The draft-concurrency test now controls notifications between two tabs while retaining the stale-revision rejection assertion; that last fix did not change the application.
+## 7. Migrating ESLint to Oxlint and promoting architectural rules to static checks
+
+**Problem.** Architectural and readability rules kept only in Markdown (`AGENTS.md`, `docs/backend-architecture.md`, `docs/agents/domain.md`) relied on manual review and could regress across PRs, while four separate ESLint configurations duplicated maintenance.
+
+**Decision.** In PR [#161](https://github.com/gustavo867/tactical-calories/pull/161), ESLint was replaced by a single root configuration (`.oxlintrc.json`) running **Oxlint + `oxlint-tsgolint`** (`--type-aware --deny-warnings --report-unused-disable-directives`), paired with `scripts/ci/check-static.ts` under the unified `bun run check` script (`lint`, `check:static`, `format:check`, `typecheck`):
+
+- **Via Oxlint:** `max-lines` (500 physical lines across the monorepo, including `backend/` and `api/`), `max-depth` (4), `no-else-return`, `no-lonely-if`, `consistent-type-imports`, and `no-restricted-imports` blocking `@supabase/*`, `@prisma/*`, `prisma`, and `pg` inside `frontend/src/**`.
+- **Via `scripts/ci/check-static.ts` (with unit tests in `scripts/ci/`):** 500-physical-line cap on `.sql` migrations, `.py` scripts, and `.css` files; single root `CONTEXT.md`; no `DIRECT_URL` in runtime (`backend/src`, `api`, `frontend/src`); no server/database/Supabase environment variables in `frontend/src`; and no remaining `eslint-disable` directives.
+
+**Real trap caught in CI.** Enabling `typescript/consistent-type-imports` rewrote imports of NestJS DI-injected service classes in `backend/src/**` to `import { type ... }`. Because `backend/tsconfig.json` uses `emitDecoratorMetadata: true`, TypeScript erased those imports in emitted JavaScript and the NestJS container failed on boot while resolving `design:paramtypes`. PR [#163](https://github.com/gustavo867/tactical-calories/pull/163) fixed this with a targeted override disabling `typescript/consistent-type-imports` only for `backend/src/**/*.ts`, restoring value imports across the 19 affected backend files while keeping the rule strict elsewhere and verifying real boot of `backend/dist/application.js`.
+
+## 8. Redesigning all screens (Bento Moderno iOS) without breaking domain, accessibility, or E2E
+
+**Problem.** Unifying ten routes under a new visual identity (*Direção C — Bento Moderno iOS*) carries high risk of silent regressions across calculations, accessibility, touch targets, and offline navigation flows.
+
+**Decision.** In PR [#160](https://github.com/gustavo867/tactical-calories/pull/160), tokens, typography, and component mappings were documented in `DESIGN.md`, colors and shadows centralized in `globals.css` (`--shadow-bento`, `--shadow-bento-sm`) and `Plus Jakarta Sans` in `layout.tsx`, and the redesign applied through shared primitives (`Button`, `Card`, `Input`, `Progress`, `Badge`, `MacroTile`) without changing Zod contracts, the IndexedDB store, or domain rules.
+
+**E2E alignment.** PRs [#164](https://github.com/gustavo867/tactical-calories/pull/164), [#165](https://github.com/gustavo867/tactical-calories/pull/165), [#166](https://github.com/gustavo867/tactical-calories/pull/166), and [#167](https://github.com/gustavo867/tactical-calories/pull/167) updated Playwright specs for the new layout and accessibility invariants: updated home section order (`Água` → `Macronutrientes` → `Refeições`), 3-column `[data-slot="macro-tile"]` checks, floating mobile dock geometry, click coordinates inside `rounded-[22px]` (`x: 24`) and `boxShadow` hover checks, `/login` preview `"1.450,00"`, light/dark `>= 4.5` contrast checks for the borderless `Input` (`tone="card"`), and waiting for trigger visibility after `page.reload()` before `setOffline(true)` to avoid a background snapshot race in `mobile-safari`.
 
 ## Validation strategy
 
-| Layer                                   | What it verifies                                                                                          |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Shared-contract and frontend unit tests | Schema validation, queue transitions, projection, locking, error classification, and calculation behavior |
-| Backend HTTP integration                | NestJS, verified identity, authorization, Prisma, and PostgreSQL behavior together                        |
-| SQL integration                         | Domain invariants, account boundaries, transaction behavior, and receipts                                 |
-| Playwright                              | User-visible flows through the static frontend and API, including offline and recovery paths              |
-| GitHub Actions                          | Conservative package selection for `staging`; full validation for `main` and manual runs                  |
+| Layer | What it verifies |
+| --- | --- |
+| Type-aware lint and static checks | Oxlint (`oxlint-tsgolint`), line-count caps, import/env boundaries, `format:check`, and `typecheck` via `bun run check` |
+| Shared-contract and frontend unit tests | Zod schemas, queue transitions, projection, locking, error classification, and calculation behavior |
+| Backend HTTP integration | NestJS (including DI boot), verified identity, authorization, Prisma, and PostgreSQL behavior together |
+| SQL integration and catalog checks | Domain invariants, account boundaries, transactions, receipts, `db:dataset:check`, and `db:complementary:check` |
+| Playwright | User-visible flows through the static frontend and API, including offline behavior, contrast, and recovery paths |
+| GitHub Actions | Incremental selection on `staging` and `main` (with conservative fallback) and full manual validation (`workflow_dispatch`) |
 
 Integration tests use an isolated PostgreSQL database. The local Auth fixture replaces the external identity provider, not the food catalog or application database. Browser tests include desktop, mobile Chromium, and mobile WebKit configurations; individual cases may be browser-specific.
 
 The showcase intentionally avoids unverified latency claims, coverage percentages, production availability claims, and fixed passing-test counts. Those need dated execution evidence from the relevant application revision.
 
-## v0.7.0 reference
+## PR 162 reference
 
-Verified through `gh` on November 8, 2026: v0.7.0 was merged into `main` as `8f5a586480bca3ac2c049ad40b0c7d7531c4a734`. The successful full run is [42449310809](https://github.com/gustavo867/tactical-calories/actions/runs/42449310809), on pre-merge HEAD `f9768bb44837b078e95757bc13ab4fbca05adb87`: base, desktop, mobile, mobile Safari, and gate passed. Supabase Preview was skipped by configuration. This is dated evidence, not CI rerun in the showcase or manual validation of a hosted deployment.
+Verified through `gh` on December 12, 2026: the latest promotion merged into `main` is PR [#162](https://github.com/gustavo867/tactical-calories/pull/162), at commit `feb0202b693e5e5cf41cedab1f6b4ac94deb576a`. In the pipeline run on pre-merge HEAD `aedef0d7dcf9383ac85f16229d3c657d03e0ba62` ([run 48912254817](https://github.com/gustavo867/tactical-calories/actions/runs/48912254817)):
 
-The references below belong to the private product repository; the public showcase content and images do not require access to it.
+- **Passed:** `Selecionar verificações`, `Validações de base` (type-aware Oxlint, `check:static`, `format:check`, `typecheck`, unit tests, build, `db:dataset:check`, `db:complementary:check`, SQL tests, and HTTP integration), and `Playwright mobile-safari`. `Supabase Preview` was skipped by configuration.
+- **Isolated failure observed:** `Playwright desktop` (283 passed, 49 skipped, 1 failed) and `Playwright mobile` (303 passed, 29 skipped, 1 failed) failed solely on one assertion in `e2e/pwa-installation.spec.ts` still expecting the legacy `#08783f` `<meta name="theme-color">` value after PR #160 updated the primary color to `#168049`, causing the `Validar aplicação` gate to fail on that run.
+
+This is dated evidence, not CI rerun in the showcase or manual validation of a hosted deployment.
+
+- Promotion and included deliverables: PRs [#160](https://github.com/gustavo867/tactical-calories/pull/160), [#161](https://github.com/gustavo867/tactical-calories/pull/161), [#162](https://github.com/gustavo867/tactical-calories/pull/162), [#163](https://github.com/gustavo867/tactical-calories/pull/163), [#164](https://github.com/gustavo867/tactical-calories/pull/164), [#165](https://github.com/gustavo867/tactical-calories/pull/165), [#166](https://github.com/gustavo867/tactical-calories/pull/166), and [#167](https://github.com/gustavo867/tactical-calories/pull/167).
+- Intermediate `main` promotions between v0.7.0 and PR #162: [#148](https://github.com/gustavo867/tactical-calories/pull/148) (v0.7.1), [#152](https://github.com/gustavo867/tactical-calories/pull/152) (v0.7.2, combining #150, #151, and #153), [#156](https://github.com/gustavo867/tactical-calories/pull/156), and [#159](https://github.com/gustavo867/tactical-calories/pull/159).
+- Documentation and configuration inspected at the confirmed revision: `README.md`, `DESIGN.md`, `.oxlintrc.json`, `scripts/ci/check-static.ts`, `docs/ci.md`, and `AGENTS.md`.
+
+## Earlier reference: v0.7.0
+
+Verified through `gh` on November 8, 2026: v0.7.0 was merged into `main` as `8f5a586480bca3ac2c049ad40b0c7d7531c4a734`, with full validation passing in [run 42449310809](https://github.com/gustavo867/tactical-calories/actions/runs/42449310809) (pre-merge HEAD `f9768bb44837b078e95757bc13ab4fbca05adb87`).
 
 - Features: PRs [#135](https://github.com/gustavo867/tactical-calories/pull/135), [#136](https://github.com/gustavo867/tactical-calories/pull/136), and [#137](https://github.com/gustavo867/tactical-calories/pull/137).
 - CI: PRs [#139](https://github.com/gustavo867/tactical-calories/pull/139) and [#140](https://github.com/gustavo867/tactical-calories/pull/140).

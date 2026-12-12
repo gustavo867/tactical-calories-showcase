@@ -2,15 +2,15 @@
 
 [Voltar ao showcase](../../README.md) · [English](README.en.md)
 
-O arquivo [product-tour.gif](product-tour.gif) apresenta seis capturas reais em sequência, com duração total de 24 segundos (4 segundos por quadro) e repetição automática. As legendas estão em português e inglês.
+O arquivo [product-tour.gif](product-tour.gif) apresenta seis quadros compostos a partir das capturas Bento Moderno iOS da `main` (PR [#162](https://github.com/gustavo867/tactical-calories/pull/162)), com duração total de 24 segundos (4 segundos por quadro) e repetição automática. Os títulos em cada quadro estão em português e inglês.
 
-1. Diário no desktop: `assets/screenshots/daily-dashboard-desktop.png`.
-2. Catálogo USDA com tilápia: recorte superior de `assets/screenshots/catalog-tilapia-mobile.png`.
-3. Atalho para copiar ontem: recorte de `assets/screenshots/copy-yesterday-desktop.png`.
-4. Revisão com origem e destino: recorte do diálogo de `assets/screenshots/copy-yesterday-review-desktop.png`.
-5. Edição de alimentos próprios públicos e privados: recorte de `assets/screenshots/my-foods-desktop.png`.
-6. Registro individual offline: recorte superior de `assets/screenshots/offline-food-entry-mobile.png`.
+1. Diário Bento no desktop: `assets/screenshots/bento-dashboard-desktop.png`.
+2. Diário mobile e hidratação Bento azul-celeste: `assets/screenshots/bento-dashboard-mobile.png` e `assets/screenshots/bento-water-mobile.png`.
+3. Busca no catálogo TACO + USDA e detalhe nutricional: `assets/screenshots/bento-search-mobile.png` e `assets/screenshots/bento-food-detail-mobile.png`.
+4. Persistência offline por conta e status de sincronização: `assets/screenshots/bento-offline-mobile.png` e `assets/screenshots/bento-profile-mobile.png`.
+5. Histórico de consumo e vigência de metas por data: `assets/screenshots/bento-history-desktop.png`.
+6. Meus alimentos (privados e públicos): `assets/screenshots/bento-my-foods-desktop.png`.
 
-O GIF é uma apresentação das capturas existentes, não uma gravação de interação. Não há cliques simulados nem transições de estado fabricadas. As capturas vêm de diferentes versões de desenvolvimento; os quadros de catálogo, cópia e Meus alimentos mostram entregas da v0.7.0 confirmadas na main. Consulte as [notas de origem e PNGs completos](../screenshots/README.md).
+O GIF é uma apresentação das capturas locais geradas sobre a exportação estática da `main` (`feb0202b693e5e5cf41cedab1f6b4ac94deb576a`), não uma gravação de sessão contínua. Não há cliques simulados nem transições fabricadas. Consulte as [notas de origem e PNGs completos](../screenshots/README.md).
 
-A animação tem 960 × 720 pixels. Os recortes estão identificados em cada quadro e foram redimensionados para apresentação, sem modificar os valores ou controles da interface. O quadro offline preserva o aviso de que confirmar o lote exige conexão e a ação separada para registro individual offline. O GIF foi montado com Pillow a partir dos PNGs locais e todos os seis quadros foram inspecionados após a codificação.
+A animação tem 960 × 720 pixels, utiliza a fonte `Plus Jakarta Sans` e exibe as telas inteiras dentro da moldura do tour sem alterar valores ou controles da interface. Cada quadro foi composto em Playwright Chromium, quantizado por quadro para paleta de 256 cores via *median-cut* e codificado em GIF89a com compressão LZW; todos os seis quadros decodificados foram inspecionados após a geração.

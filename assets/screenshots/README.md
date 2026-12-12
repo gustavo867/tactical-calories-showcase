@@ -2,34 +2,42 @@
 
 [Voltar ao showcase](../../README.md) · [English](README.en.md)
 
-Estas imagens são capturas existentes de desenvolvimento e validação da aplicação, copiadas sem alterações visuais. Mostram a interface em português brasileiro e registros ilustrativos. Foram inspecionadas visualmente antes da inclusão; não foram encontrados e-mails, credenciais ou identificadores de conta visíveis nas capturas selecionadas.
+## Capturas do redesign Bento Moderno iOS (PR #162)
 
-As imagens vêm de diferentes versões de desenvolvimento. Rótulos de navegação e ações disponíveis podem variar; não representam uma captura sincronizada de uma única versão. O painel diário, em particular, é de uma versão anterior, enquanto o detalhe offline demonstra um fluxo posterior.
+As capturas `bento-*.png` mostram a interface atualizada na **Direção C — Bento Moderno iOS** (PR [#160](https://github.com/gustavo867/tactical-calories/pull/160), publicada na `main` pela PR [#162](https://github.com/gustavo867/tactical-calories/pull/162) em `feb0202b693e5e5cf41cedab1f6b4ac94deb576a`). Foram geradas com Playwright Chromium sobre a exportação estática `frontend/out` equivalente ao `frontend/src` dessa revisão confirmada na `main`, respondendo localmente às rotas `/v1/*` com registros ilustrativos compatíveis com os schemas Zod da aplicação.
 
-| Arquivo no showcase                                            | Caminho da captura no projeto privado              | Conteúdo                                                                          |
-| -------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [daily-dashboard-desktop.png](daily-dashboard-desktop.png)     | `docs/screenshots/meal-cards/desktop.png`          | Saldo de calorias, progresso de macros, refeições e seção de hidratação           |
-| [meal-actions-desktop.png](meal-actions-desktop.png)           | `docs/screenshots/issue-100-diario-desktop.png`    | Copiar refeição, salvar favorita, observações e consumo de água                   |
-| [food-search-mobile.png](food-search-mobile.png)               | `docs/validacao/issue-102/issue-102-busca-390.png` | Busca de alimentos e resumo da seleção                                            |
-| [favorite-meals-mobile.png](favorite-meals-mobile.png)         | `docs/screenshots/refeicoes-favoritas/mobile.png`  | Combinação de refeição salva e ações de gestão                                    |
-| [offline-food-entry-mobile.png](offline-food-entry-mobile.png) | `docs/evidence/issue-116-offline-mobile.png`       | Registro individual offline ao lado de uma seleção cuja confirmação exige conexão |
+Todas as imagens foram inspecionadas visualmente antes da publicação; não exibem e-mails, credenciais nem identificadores reais de conta. Para a captura offline (`bento-offline-mobile.png`), um registro de água (`+300 ml`) foi feito na fila local de `/hoje` com as rotas `/v1/**` e `navigator.onLine` desconectadas, seguido de navegação na interface para `/perfil` exibindo a barra de status persistente.
 
-A captura offline inclui uma página longa de detalhe do alimento e uma ação separada para registro individual offline. A presença de uma seleção nessa página não significa que a confirmação em lote funcione offline.
+| Arquivo no showcase | Rota e viewport | Conteúdo |
+| --- | --- | --- |
+| [bento-dashboard-desktop.png](bento-dashboard-desktop.png) | `/hoje` · `1280 × 860` | Barra lateral Bento (`256 px`), saldo de calorias, cartão azul-celeste de água, 3 `MacroTile` e refeições em 2 colunas |
+| [bento-dashboard-mobile.png](bento-dashboard-mobile.png) | `/hoje` · `390 × 844` | Saldo calórico e cartão de água com atalhos rápidos acima da dobra, `MacroTile` em linha e dock flutuante com FAB |
+| [bento-water-mobile.png](bento-water-mobile.png) | `/agua` · `390 × 844` | Progresso de hidratação azul-celeste, botões rápidos e entrada personalizada |
+| [bento-search-mobile.png](bento-search-mobile.png) | `/buscar` · `390 × 844` | Busca com campo flutuante, atalhos de adição rápida/favoritas e resumo da seleção |
+| [bento-food-detail-mobile.png](bento-food-detail-mobile.png) | `/alimentos` · `390 × 844` | Detalhe de alimento USDA SR Legacy (*Tilápia*) e informações nutricionais |
+| [bento-profile-mobile.png](bento-profile-mobile.png) | `/perfil` · `390 × 844` | Barra de sincronização concluída, acessos para *Meus alimentos* e *Refeições favoritas* e metas diárias |
+| [bento-offline-mobile.png](bento-offline-mobile.png) | `/perfil` (offline) · `390 × 844` | Barra de status após ação local offline (*“Salvo neste dispositivo; aguardando sincronização. (1)”*) |
+| [bento-login-desktop.png](bento-login-desktop.png) | `/login` · `1280 × 800` | Prévia Bento ilustrativa de calorias, hidratação e macronutrientes ao lado do login Google |
+| [bento-history-desktop.png](bento-history-desktop.png) | `/historico` · `1280 × 800` | Filtros de período/métrica e gráfico de calorias por dia |
+| [bento-my-foods-desktop.png](bento-my-foods-desktop.png) | `/meus-alimentos` · `1280 × 800` | Itens próprios *Privado* e *Público* com edição pelo autor e exclusão restrita ao item privado |
 
-Os caminhos de origem documentam a procedência; não é necessário acessar o repositório privado para visualizar as imagens deste showcase. Nenhum histórico do repositório original, relatório de testes ou exportação de dados de usuários foi copiado.
+## Capturas anteriores de validação (v0.7.0 e iterações prévias)
 
-## Capturas incorporadas na atualização v0.7.0
+As capturas históricas abaixo foram preservadas sem alterações visuais para manter o registro das versões anteriores de desenvolvimento e validação da aplicação. Rótulos de navegação e estilos visuais pertencem às respectivas iterações anteriores ao redesign Bento.
 
-As capturas abaixo foram inspecionadas antes da publicação. Os arquivos de catálogo e Meus alimentos foram obtidos via `gh` na `main` confirmada do produto, commit `8f5a586480bca3ac2c049ad40b0c7d7531c4a734`. As duas capturas de cópia são os originais locais da PR #136, também publicados no comentário indicado abaixo. As datas e nomes ilustrativos das telas pertencem aos cenários de teste; não indicam a data do release.
+| Arquivo no showcase | Caminho de origem no projeto privado | Conteúdo |
+| --- | --- | --- |
+| [daily-dashboard-desktop.png](daily-dashboard-desktop.png) | `docs/screenshots/meal-cards/desktop.png` | Painel diário anterior ao redesign Bento |
+| [meal-actions-desktop.png](meal-actions-desktop.png) | `docs/screenshots/issue-100-diario-desktop.png` | Copiar refeição, salvar favorita, observações e consumo de água |
+| [food-search-mobile.png](food-search-mobile.png) | `docs/validacao/issue-102/issue-102-busca-390.png` | Busca de alimentos e resumo da seleção |
+| [favorite-meals-mobile.png](favorite-meals-mobile.png) | `docs/screenshots/refeicoes-favoritas/mobile.png` | Combinação de refeição salva e ações de gestão |
+| [offline-food-entry-mobile.png](offline-food-entry-mobile.png) | `docs/evidence/issue-116-offline-mobile.png` | Registro individual offline ao lado de uma seleção cuja confirmação exige conexão |
+| [catalog-tilapia-desktop.png](catalog-tilapia-desktop.png) | `docs/evidence/issue-133-ampliacao/tilapia-desktop.png` | Tilápia preparada, fonte USDA e prévia de 50 g no desktop (v0.7.0) |
+| [catalog-tilapia-mobile.png](catalog-tilapia-mobile.png) | `docs/evidence/issue-133-ampliacao/tilapia-mobile.png` | Mesmo fluxo no celular (v0.7.0) |
+| [catalog-mustard-desktop.png](catalog-mustard-desktop.png) | `docs/evidence/issue-133/mostarda-desktop.png` | Mostarda preparada com atribuição USDA no desktop (v0.7.0) |
+| [catalog-mustard-mobile.png](catalog-mustard-mobile.png) | `docs/evidence/issue-133/mostarda-mobile.png` | Mesmo fluxo no celular (v0.7.0) |
+| [copy-yesterday-desktop.png](copy-yesterday-desktop.png) | `.codex/tmp/issue-132-shortcut.png`, PR #136 | Atalho no card de almoço da data selecionada (v0.7.0) |
+| [copy-yesterday-review-desktop.png](copy-yesterday-review-desktop.png) | `.codex/tmp/issue-132-final.png`, PR #136 | Revisão com origem em 01/10 e destino em 02/10/2026 (v0.7.0) |
+| [my-foods-desktop.png](my-foods-desktop.png) | `docs/validation/assets/issue-134.png` | Edição de itens próprios públicos e privados (v0.7.0) |
 
-| Arquivo no showcase                                                    | Origem no produto                                       | Conteúdo                                                                  |
-| ---------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [catalog-tilapia-desktop.png](catalog-tilapia-desktop.png)             | `docs/evidence/issue-133-ampliacao/tilapia-desktop.png` | Tilápia preparada, fonte USDA e prévia de 50 g no desktop                 |
-| [catalog-tilapia-mobile.png](catalog-tilapia-mobile.png)               | `docs/evidence/issue-133-ampliacao/tilapia-mobile.png`  | Mesmo fluxo no celular                                                    |
-| [catalog-mustard-desktop.png](catalog-mustard-desktop.png)             | `docs/evidence/issue-133/mostarda-desktop.png`          | Mostarda preparada com atribuição USDA no desktop                         |
-| [catalog-mustard-mobile.png](catalog-mustard-mobile.png)               | `docs/evidence/issue-133/mostarda-mobile.png`           | Mesmo fluxo no celular                                                    |
-| [copy-yesterday-desktop.png](copy-yesterday-desktop.png)               | `.codex/tmp/issue-132-shortcut.png`, PR #136            | Atalho no card de almoço da data selecionada                              |
-| [copy-yesterday-review-desktop.png](copy-yesterday-review-desktop.png) | `.codex/tmp/issue-132-final.png`, PR #136               | Revisão com origem em 01/10 e destino em 02/10/2026                       |
-| [my-foods-desktop.png](my-foods-desktop.png)                           | `docs/validation/assets/issue-134.png`                  | Edição de itens próprios públicos e privados; exclusão somente no privado |
-
-Referências privadas de origem: [cópia de ontem](https://github.com/gustavo867/tactical-calories/pull/136#issuecomment-6695937164), [Meus alimentos](https://github.com/gustavo867/tactical-calories/pull/137#issuecomment-6696234174) e [seleção da promoção](https://github.com/gustavo867/tactical-calories/pull/142#issuecomment-6716315339). Os PNGs completos estão neste showcase e não dependem desses links para visualização. As imagens demonstram telas de validação, sem comprovar deploy hospedado, interação contínua ou uso em dispositivo físico.
+Os caminhos de origem documentam a procedência; não é necessário acessar o repositório privado para visualizar as imagens deste showcase. Nenhum histórico do repositório original, relatório de testes ou exportação de dados de usuários foi copiado. As imagens demonstram telas da aplicação, sem comprovar deploy hospedado, interação contínua ou uso em dispositivo físico.
